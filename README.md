@@ -11,7 +11,8 @@ A four-year course planner for Stanford, in the style of OnCourse.
    course to add it.
 3. **Move a course.** Drag it to another quarter, or click it and use the arrows. The × in the schedule removes it.
 4. **Plan your week.** Click a quarter's name to see its calendar, then tick the sections you want.
-5. **Check requirements.** The Requirements tab shows Ways, COLLEGE, Writing and unit totals.
+5. **Check requirements.** The Requirements tab shows what each degree still needs, plus Ways, COLLEGE, Writing and
+   total units.
 
 Changes save automatically and appear on every device. Each person has a separate plan, and only
 invited Google accounts can sign in.
@@ -27,7 +28,9 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/store.js`, `js/firebase-config.js` | Google sign-in and saving, with Firebase   |
 | `js/planner.js`                        | Years by quarter                           |
 | `js/schedule.js`                       | Week calendar and sections                 |
-| `js/requirements.js`                   | Requirement checks                         |
+| `js/requirements.js`                   | Ways, COLLEGE and Writing                  |
+| `js/degrees.js`                        | The rules for each degree                  |
+| `js/audit.js`, `js/progress.js`        | Degree checks and how they’re shown        |
 | `js/search.js`, `js/editor.js`         | Catalog search and the edit window         |
 | `js/programs.js`                       | Majors and minors                          |
 | `js/importer.js`, `js/csv.js`          | Import and export                          |
@@ -37,5 +40,7 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/catalog.js`, `catalog.json`        | Stanford’s public course list for one year |
 
 Run the tests with `node --test`. Pushing to `main` updates the site.
+
+To add a degree, copy an entry in `js/degrees.js` and change its rules to match the Stanford Bulletin.
 
 To load a new year of courses, run `python3 scripts/fetch_catalog.py 2027` (for 2027-28), then commit and push.

@@ -6,6 +6,7 @@ import {refresh} from "./search.js";
 import {loadCatalog} from "./catalog.js";
 import {renderPrograms} from "./programs.js";
 import "./importer.js";
+import {edit} from "./editor.js";
 import {store} from "./store.js";
 
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => view(b.dataset.view)));
@@ -13,6 +14,10 @@ document.addEventListener("term", () => {
   renderSchedule();
   mark();
   refresh();
+});
+$("reqs").addEventListener("click", (e) => {
+  const course = state.items.find((c) => c.id === e.target.dataset.course);
+  if (course) edit(course);
 });
 $("prev").onclick = () => pickTerm(shift(state.term, -1));
 $("next").onclick = () => pickTerm(shift(state.term, 1));
@@ -39,8 +44,9 @@ function show(signedIn, message = "") {
 
 let problem = "";
 store.start({
-  onPlan({programs, courses}) {
+  onPlan({programs, credit, courses}) {
     state.programs = programs;
+    state.credit = credit;
     state.items = courses;
     show(true);
     $("welcome").hidden = courses.length > 0;

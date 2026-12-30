@@ -21,7 +21,7 @@ test("reads an OnCourse export", () => {
   assert.deepEqual(
     courses.map((c) => [c.code, c.title, c.units, c.term, c.status, c.program, c.ways.join()]),
     [
-      ["MATH 21", 'Calculus, "fast"', 4, "2024-0", "done", "math", "FR"],
+      ["MATH 21", 'Calculus, "fast"', 4, "2024-0", "done", "other", "FR"],
       ["EMED 127", "Health", 3, "2098-1", "planned", "other", "EDP,SI"],
       ["COLLEGE 101", "Why", 3, "2098-2", "maybe", "other", "AII"],
     ],

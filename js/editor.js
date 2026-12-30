@@ -1,8 +1,9 @@
 // The add and edit window.
 import {$, QN, state, el, label, programs, programOf, shift, save} from "./util.js";
 import {WAYS, waysOf} from "./requirements.js";
+import {DEGREES} from "./degrees.js";
 import {remove} from "./actions.js";
-import {guess, newId, statusIn} from "./plan.js";
+import {newId, statusIn} from "./plan.js";
 import {store} from "./store.js";
 
 let editing = null,
@@ -45,15 +46,33 @@ $("noterm").onclick = () => {
   setTerm("");
   $("tnext").focus();
 };
+// Automatic, a whole degree, or one part of it when an adviser approved the course for that part.
+function programChoices(v) {
+  const now = state.counted.get(v.id),
+    option = (value, text) => {
+      const o = el("option", "", text);
+      o.value = value;
+      return o;
+    };
+  $("program").replaceChildren(
+    ...programs().flatMap((p) => {
+      const parts = DEGREES[p.degree]?.parts || [],
+        auto = p.id === "other" && programOf(v) === p && now?.part;
+      const whole = option(p.id, p.name + (auto ? `, now ${now.program.name}: ${now.part}` : ""));
+      if (!parts.length) return [whole];
+      const group = el("optgroup", "", ...parts.map((part) => option(`${p.id}|${part.name}`, part.name)));
+      group.label = p.name + ", for one requirement";
+      return [whole, group];
+    }),
+  );
+  $("program").value = v.part ? `${v.program}|${v.part}` : programOf(v).id;
+  if (!$("program").value) $("program").value = programOf(v).id;
+}
 export function edit(c, pre = {}) {
   editing = c;
   const v = c || {status: statusIn(pre.term), ...pre};
   setTerm(v.term || "");
-  opts(
-    $("program"),
-    programs().map((p) => [p.id, p.name]),
-    programOf(v).id,
-  );
+  programChoices(v);
   ["way", "way2"].forEach((id, i) =>
     opts(
       $(id),
@@ -85,7 +104,6 @@ function fill(k) {
   $("unitsIn").value = k.max;
   $("way").value = k.ways[0] || "";
   $("way2").value = k.ways[1] || "";
-  $("program").value = guess(k.code);
 }
 $("cancel").onclick = () => $("dlg").close();
 $("save").onclick = async () => {
@@ -98,6 +116,7 @@ $("save").onclick = async () => {
   if (!code) return fail("Enter a course code.", "code");
   if ($("unitsIn").value === "" || !(u >= 0 && u <= 30))
     return fail("Enter the units, from 0 to 30.", "unitsIn");
+  const [program, part] = $("program").value.split("|");
   const d = {
     id: editing?.id || newId(),
     code,
@@ -105,11 +124,12 @@ $("save").onclick = async () => {
     units: u,
     term,
     status: $("status").value,
-    program: $("program").value,
+    program,
     ways: [...new Set([$("way").value, $("way2").value].filter(Boolean))],
     notes: $("notes").value.trim(),
     repeat: $("repeat").checked,
   };
+  if (part) d.part = part;
   if (editing?.sections && editing.term === d.term && editing.code === code) d.sections = editing.sections;
   $("save").disabled = true;
   const ok = await save(store.put(d), code + " saved");

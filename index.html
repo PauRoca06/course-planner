@@ -79,6 +79,15 @@
           <div id="board"></div>
         </section>
         <section id="reqs">
+          <div id="degrees"></div>
+          <div class="card">
+            <h2>Total units</h2>
+            <div id="total"></div>
+            <label class="note"
+              >AP and transfer units
+              <input id="credit" type="number" min="0" max="180" step="1" inputmode="numeric"
+            /></label>
+          </div>
           <div class="card">
             <h2>Ways <span class="sub" id="wsum"></span></h2>
             <div id="ways"></div>
@@ -89,10 +98,6 @@
             </p>
           </div>
           <div class="card">
-            <h2>Units</h2>
-            <div id="units"></div>
-          </div>
-          <div class="card">
             <h2>Other university requirements</h2>
             <div id="gers"></div>
           </div>
@@ -100,18 +105,14 @@
             <h2>Majors and minors</h2>
             <div id="programs"></div>
             <form id="addprogram">
-              <input
-                id="pname"
-                placeholder="Name, like History BA"
-                aria-label="Name"
-                maxlength="60"
-                required
-              />
-              <input id="psubject" placeholder="HISTORY" aria-label="Subject code" maxlength="10" required />
+              <select id="pdegree" aria-label="Degree" required></select>
+              <input id="pname" placeholder="Name, like History BA" aria-label="Name" maxlength="60" hidden />
+              <input id="psubject" placeholder="HISTORY" aria-label="Subject code" maxlength="10" hidden />
               <button>Add</button>
             </form>
             <p class="note">
-              Courses with that subject code count toward it. To change one course, click it in the planner.
+              Courses are placed automatically where they help most. To change one, click it and use “Counts
+              toward”.
             </p>
           </div>
           <div class="card">

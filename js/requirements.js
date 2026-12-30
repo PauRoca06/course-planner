@@ -1,5 +1,5 @@
 // Ways, other university requirements and unit totals.
-import {$, el, units, plural, programs, programOf, programColor} from "./util.js";
+import {$, el, plural} from "./util.js";
 
 export const WAYS = {
   AII: ["Aesthetic and interpretive", 2],
@@ -97,23 +97,4 @@ export function renderReqs(firm, checks) {
       "The language requirement isn’t tracked here, because a test score or placement can cover it. Check it in MAP, along with your degree requirements.",
     ),
   );
-  const done = firm.filter((c) => c.status === "done"),
-    plan = firm.filter((c) => c.status !== "done"),
-    tb = el("table");
-  tb.append(el("tr", "", ...["", "Done", "Planned", "Total"].map((x) => el("th", "", x))));
-  const line = (name, f, color) => {
-    const dot = color && el("span", "dot");
-    if (dot) dot.style.setProperty("--c", color);
-    tb.append(
-      el(
-        "tr",
-        color ? "" : "tot",
-        el("td", "", dot || null, name),
-        ...[done, plan, firm].map((a) => el("td", "", units(a.filter(f)))),
-      ),
-    );
-  };
-  for (const p of programs()) line(p.name, (c) => programOf(c).id === p.id, programColor(p));
-  line("All courses", () => true);
-  $("units").replaceChildren(tb);
 }

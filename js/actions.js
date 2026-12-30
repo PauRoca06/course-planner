@@ -1,6 +1,6 @@
 // Changes to the plan. Each one can be undone from the message it shows.
 import {label, save} from "./util.js";
-import {guess, newId, statusIn} from "./plan.js";
+import {newId, statusIn} from "./plan.js";
 import {store} from "./store.js";
 
 const put = (c, message) => save(store.put(c), message, () => save(store.remove(c)));
@@ -13,7 +13,7 @@ export const add = (k, term) =>
       units: k.max,
       term,
       status: statusIn(term),
-      program: guess(k.code),
+      program: "other",
       ways: k.ways,
       notes: "",
       repeat: false,

@@ -19,6 +19,7 @@ import {
   view,
 } from "./util.js";
 import {waysOf, renderReqs} from "./requirements.js";
+import {renderDegrees} from "./progress.js";
 import {sectionsOf, renderSchedule} from "./schedule.js";
 import {edit} from "./editor.js";
 import {searchFor} from "./search.js";
@@ -39,7 +40,7 @@ function slip(c) {
       .filter(Boolean)
       .join(", ");
   if (x) b.append(el("span", "cw", x));
-  b.style.setProperty("--c", programColor(programOf(c)));
+  b.style.setProperty("--c", programColor(state.counted.get(c.id)?.program || programOf(c)));
   b.onclick = () => edit(c);
   b.draggable = true;
   b.ondragstart = (e) => {
@@ -100,6 +101,7 @@ export function render() {
   state.term ??= thisTerm();
   const firm = state.items.filter((c) => c.term && c.status !== "maybe"),
     checks = [];
+  renderDegrees(firm, checks);
   renderReqs(firm, checks);
   renderSchedule();
   const by = {};

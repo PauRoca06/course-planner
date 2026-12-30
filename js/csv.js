@@ -1,7 +1,7 @@
 // Reads and writes plans as CSV. It understands OnCourse's export and this site's own.
-import {QN, state, label, programOf} from "./util.js";
+import {QN, state, label, programs, programOf} from "./util.js";
 import {WAYS, waysOf} from "./requirements.js";
-import {guess, newId, statusIn} from "./plan.js";
+import {newId, statusIn} from "./plan.js";
 
 export function parse(text) {
   const rows = [[]];
@@ -73,7 +73,7 @@ export function readPlan(text) {
         : row["Selected"] === "No"
           ? "maybe"
           : statusIn(t),
-      program: state.programs.find((p) => p.name === row["Counts Toward"])?.id || guess(code),
+      program: programs().find((p) => p.name === row["Counts Toward"])?.id || "other",
       ways: ways(row, state.catalog?.get(code)?.ways || []),
       notes: row["Notes"] || "",
       repeat: false,

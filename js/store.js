@@ -51,13 +51,14 @@ export const store = {
         if (latest !== user) return;
         if (!member.exists()) return onError("account");
         plan = doc(db, "plans", member.data().plan);
-        let programs, courses;
-        const changed = () => programs && courses && onPlan({programs, courses});
+        let programs, credit, courses;
+        const changed = () => programs && courses && onPlan({programs, credit, courses});
         stops = [
           onSnapshot(
             plan,
             (d) => {
               programs = d.data()?.programs || [];
+              credit = d.data()?.credit || 0;
               changed();
             },
             failed,
@@ -96,5 +97,6 @@ export const store = {
       for (const {id} of courses) batch.delete(courseDoc(id));
       return batch.commit();
     }),
-  putPrograms: (programs) => online(() => setDoc(plan, {programs})),
+  // Changes the majors or the outside credit.
+  putPlan: (changes) => online(() => setDoc(plan, changes, {merge: true})),
 };

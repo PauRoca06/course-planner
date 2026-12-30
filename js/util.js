@@ -9,7 +9,15 @@ const END = [
   [5, 14, 1],
   [7, 18, 1],
 ]; // approximate last day of each quarter: month, day, year offset
-export const state = {programs: [], items: [], catalog: null, catalogYear: null, term: null};
+export const state = {
+  programs: [],
+  items: [],
+  counted: new Map(),
+  credit: 0,
+  catalog: null,
+  catalogYear: null,
+  term: null,
+};
 
 export const el = (tag, cls, ...kids) => {
   const e = document.createElement(tag);
@@ -40,10 +48,13 @@ export const pickTerm = (t) => {
 };
 export const units = (a) => a.reduce((s, c) => s + (Number(c.units) || 0), 0);
 export const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-export const programs = () => [...state.programs, {id: "other", name: "Other / not assigned"}];
-export const programOf = (c) => state.programs.find((p) => p.id === c.program) || programs().at(-1);
+const AUTOMATIC = {id: "other", name: "Automatic"};
+export const programs = () => [AUTOMATIC, ...state.programs, {id: "none", name: "No degree"}];
+export const programOf = (c) => programs().find((p) => p.id === c.program) || AUTOMATIC;
 export const programColor = (p) =>
-  p.id === "other" ? "var(--other)" : `var(--c${[0, 4, 1, 3, 2, 5, 6, 7][state.programs.indexOf(p) % 8]})`;
+  state.programs.includes(p)
+    ? `var(--c${[0, 4, 1, 3, 2, 5, 6, 7][state.programs.indexOf(p) % 8]})`
+    : "var(--other)";
 export const inTerm = (t) =>
   state.items
     .filter((c) => (c.term || "") === t)
