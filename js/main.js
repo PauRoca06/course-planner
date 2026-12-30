@@ -1,10 +1,11 @@
-// Starts the page and wires up the header, quarter arrows and backup.
-import {$, state, el, label, programOf, shift, pickTerm, toast, view} from "./util.js";
-import {waysOf} from "./requirements.js";
+// Starts the page and wires up the header and quarter arrows.
+import {$, state, shift, pickTerm, toast, view} from "./util.js";
 import {renderSchedule} from "./schedule.js";
 import {mark, render} from "./planner.js";
 import {refresh} from "./search.js";
 import {loadCatalog} from "./catalog.js";
+import {renderPrograms} from "./programs.js";
+import "./importer.js";
 import {store} from "./store.js";
 
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => view(b.dataset.view)));
@@ -15,35 +16,6 @@ document.addEventListener("term", () => {
 });
 $("prev").onclick = () => pickTerm(shift(state.term, -1));
 $("next").onclick = () => pickTerm(shift(state.term, 1));
-$("csv").onclick = async () => {
-  const e = (v) => {
-    v = String(v ?? "");
-    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  };
-  const rows = [
-    ["Quarter", "Course Code", "Course Title", "Units", "Status", "Counts Toward", "Ways", "Notes"],
-    ...[...state.items]
-      .sort((a, b) => (a.term || "9").localeCompare(b.term || "9") || a.code.localeCompare(b.code))
-      .map((c) => [
-        label(c.term),
-        c.code,
-        c.title,
-        c.units,
-        c.status,
-        programOf(c).name,
-        waysOf(c).join("; "),
-        c.notes,
-      ]),
-  ];
-  const a = el("a");
-  a.href = URL.createObjectURL(
-    new Blob(["\ufeff" + rows.map((r) => r.map(e).join(",")).join("\r\n")], {type: "text/csv"}),
-  );
-  a.download = "course-plan.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
 view("planner");
 
 async function startCatalog() {
@@ -71,6 +43,8 @@ store.start({
     state.programs = programs;
     state.items = courses;
     show(true);
+    $("welcome").hidden = courses.length > 0;
+    renderPrograms();
     render();
     refresh();
   },
@@ -80,7 +54,7 @@ store.start({
   },
   onError(reason) {
     if (reason === "account") {
-      problem = "That Google account can’t open this planner. Try another one.";
+      problem = "That Google account hasn’t been invited. Try another one.";
       store.signOut();
     } else {
       $("msg").textContent = "Your courses couldn’t be loaded. Check your connection and reload.";

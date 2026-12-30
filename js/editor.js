@@ -1,7 +1,8 @@
 // The add and edit window.
 import {$, QN, state, el, label, programs, programOf, shift, save} from "./util.js";
 import {WAYS, waysOf} from "./requirements.js";
-import {guess, newId, remove, statusIn} from "./actions.js";
+import {remove} from "./actions.js";
+import {guess, newId, statusIn} from "./plan.js";
 import {store} from "./store.js";
 
 let editing = null,

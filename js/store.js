@@ -1,4 +1,7 @@
-// Signs in with Google and keeps the plan in Firestore, so it follows you between devices.
+// Signs in with Google and keeps each person's plan in Firestore, so it follows them between devices.
+//   members/{email}          which plan that account opens; only the site owner can add one
+//   plans/{plan}             majors and minors
+//   plans/{plan}/courses/*   courses
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
   getAuth,
@@ -15,6 +18,7 @@ import {
   getFirestore,
   onSnapshot,
   setDoc,
+  writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 
@@ -22,7 +26,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const plan = doc(db, "plans", "main");
+let plan = null; // the signed-in person's plan
 const courseDoc = (id) => doc(plan, "courses", id);
 
 // Firestore holds offline writes until later, so say straight away when a change can't be saved now.
@@ -34,20 +38,41 @@ async function online(write) {
 export const store = {
   // Calls onPlan now and after every change, on this device or another one.
   start({onPlan, onSignedOut, onError}) {
-    let stop = () => {};
+    let stops = [],
+      latest = null;
     onAuthStateChanged(auth, async (user) => {
-      stop();
+      stops.forEach((stop) => stop());
+      stops = [];
+      latest = user;
       if (!user) return onSignedOut();
       const failed = (error) => onError(error.code === "permission-denied" ? "account" : "connection");
       try {
-        const programs = (await getDoc(plan)).data()?.programs || [];
-        stop = onSnapshot(
-          collection(plan, "courses"),
-          (list) => onPlan({programs, courses: list.docs.map((d) => ({...d.data(), id: d.id}))}),
-          failed,
-        );
+        const member = await getDoc(doc(db, "members", user.email.toLowerCase()));
+        if (latest !== user) return;
+        if (!member.exists()) return onError("account");
+        plan = doc(db, "plans", member.data().plan);
+        let programs, courses;
+        const changed = () => programs && courses && onPlan({programs, courses});
+        stops = [
+          onSnapshot(
+            plan,
+            (d) => {
+              programs = d.data()?.programs || [];
+              changed();
+            },
+            failed,
+          ),
+          onSnapshot(
+            collection(plan, "courses"),
+            (list) => {
+              courses = list.docs.map((d) => ({...d.data(), id: d.id}));
+              changed();
+            },
+            failed,
+          ),
+        ];
       } catch (error) {
-        failed(error);
+        if (latest === user) failed(error);
       }
     });
   },
@@ -58,4 +83,18 @@ export const store = {
 
   put: ({id, ...course}) => online(() => setDoc(courseDoc(id), course)),
   remove: ({id}) => online(() => deleteDoc(courseDoc(id))),
+  // Saves or removes many courses at once: either all of them or none.
+  putAll: (courses) =>
+    online(() => {
+      const batch = writeBatch(db);
+      for (const {id, ...course} of courses) batch.set(courseDoc(id), course);
+      return batch.commit();
+    }),
+  removeAll: (courses) =>
+    online(() => {
+      const batch = writeBatch(db);
+      for (const {id} of courses) batch.delete(courseDoc(id));
+      return batch.commit();
+    }),
+  putPrograms: (programs) => online(() => setDoc(plan, {programs})),
 };

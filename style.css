@@ -486,6 +486,48 @@ main {
   padding: 4px 0;
 }
 
+#welcome {
+  margin-bottom: 20px;
+}
+#welcome p {
+  max-width: 62ch;
+  margin-top: 10px;
+}
+#found {
+  margin: 12px 0 18px;
+}
+#found ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.program {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.program .note {
+  margin: 0 0 0 auto;
+}
+#addprogram {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+#addprogram input {
+  flex: 3;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 16px;
+}
+#addprogram #psubject {
+  flex: 1.4;
+  text-transform: uppercase;
+}
+
 #checks {
   background: var(--warnbg);
   color: var(--warn);

@@ -50,12 +50,13 @@ export const inTerm = (t) =>
     .sort((a, b) => a.code.localeCompare(b.code, "en", {numeric: true}));
 const clock = (m) => `${((m / 60) | 0) % 12 || 12}:${String(m % 60).padStart(2, "0")}`;
 export const time = ({start: a, end: b}) => `${clock(a)}–${clock(b)} ${b < 720 ? "AM" : "PM"}`;
+// Every school year in the plan, and at least four.
 export const years = () => {
   const d = new Date(),
     y = state.items.filter((c) => c.term).map((c) => split(c.term)[0]);
   y.push(d.getFullYear() - (d.getMonth() < 8 ? 1 : 0));
   const a = Math.min(...y);
-  return Array.from({length: Math.max(...y) - a + 1}, (_, i) => a + i);
+  return Array.from({length: Math.max(4, Math.max(...y) - a + 1)}, (_, i) => a + i);
 };
 export const thisTerm = () => {
   for (const y of years()) for (let q = 0; q < 3; q++) if (!ended(y + "-" + q)) return y + "-" + q;

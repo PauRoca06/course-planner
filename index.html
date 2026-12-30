@@ -63,6 +63,18 @@
       </aside>
       <main>
         <section id="planner">
+          <div id="welcome" class="card" hidden>
+            <h2>Start your plan</h2>
+            <p>
+              Bring your courses over from OnCourse with its CSV export, or click Add in any quarter below.
+              Then add your majors and minors in Requirements.
+            </p>
+            <p><button class="main import">Import from OnCourse</button></p>
+            <p class="note">
+              Other people who use this site can’t see your plan. The person who runs it could, in the
+              database.
+            </p>
+          </div>
           <div id="checks" hidden></div>
           <div id="board"></div>
         </section>
@@ -85,9 +97,30 @@
             <div id="gers"></div>
           </div>
           <div class="card">
-            <h2>Backup</h2>
-            <p class="note">Save your whole plan as a spreadsheet file.</p>
-            <p><button id="csv">Export CSV</button> <button id="signout">Sign out</button></p>
+            <h2>Majors and minors</h2>
+            <div id="programs"></div>
+            <form id="addprogram">
+              <input
+                id="pname"
+                placeholder="Name, like History BA"
+                aria-label="Name"
+                maxlength="60"
+                required
+              />
+              <input id="psubject" placeholder="HISTORY" aria-label="Subject code" maxlength="10" required />
+              <button>Add</button>
+            </form>
+            <p class="note">
+              Courses with that subject code count toward it. To change one course, click it in the planner.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Import and backup</h2>
+            <p class="note">Import a CSV file from OnCourse or from here. Export saves your whole plan.</p>
+            <p>
+              <button class="import">Import CSV</button> <button id="csv">Export CSV</button>
+              <button id="signout">Sign out</button>
+            </p>
           </div>
         </section>
       </main>
@@ -126,6 +159,14 @@
       <div class="foot">
         <button id="del">Delete</button><span></span><button id="cancel">Cancel</button
         ><button id="save" class="main">Save</button>
+      </div>
+    </dialog>
+    <input id="file" type="file" accept=".csv,text/csv" hidden />
+    <dialog id="preview" aria-labelledby="pt">
+      <h2 id="pt">Import courses</h2>
+      <div id="found"></div>
+      <div class="foot">
+        <span></span><button id="noimport">Cancel</button><button id="doimport" class="main">Import</button>
       </div>
     </dialog>
     <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>

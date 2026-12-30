@@ -132,7 +132,7 @@ export function render() {
           .map(label)
           .join(" and ")}, so its units count twice. Delete one, or mark both as repeatable.`,
       ]);
-  $("checks").hidden = !checks.length;
+  $("checks").hidden = !checks.length || !state.items.length;
   $("checks").replaceChildren(
     el("h2", "", "To check"),
     el(

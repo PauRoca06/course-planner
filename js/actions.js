@@ -1,10 +1,7 @@
 // Changes to the plan. Each one can be undone from the message it shows.
-import {state, ended, label, save} from "./util.js";
+import {label, save} from "./util.js";
+import {guess, newId, statusIn} from "./plan.js";
 import {store} from "./store.js";
-
-export const newId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-export const guess = (code) => state.programs.find((p) => p.subject === code.split(" ")[0])?.id || "other";
-export const statusIn = (term) => (term && ended(term) ? "done" : "planned");
 
 const put = (c, message) => save(store.put(c), message, () => save(store.remove(c)));
 export const add = (k, term) =>
