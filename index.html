@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Course planner</title>
+    <meta
+      name="description"
+      content="A four-year course planner with a week calendar, catalog search and requirement checks."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Course planner</h1>
+      <div class="find" id="find" hidden>
+        <input
+          id="q"
+          type="search"
+          placeholder="Search courses"
+          aria-label="Search the course catalog"
+          autocomplete="off"
+          aria-controls="hits"
+        />
+        <select id="qway" aria-label="Filter by Way"></select>
+        <div id="hits" hidden></div>
+      </div>
+      <nav id="tabs" aria-label="Views" hidden>
+        <button data-view="schedule">Schedule</button><button data-view="planner">Planner</button
+        ><button data-view="reqs">Requirements</button>
+      </nav>
+    </header>
+    <p id="msg" role="status">Loading your courses…</p>
+    <form id="signin" hidden>
+      <h2>Connect your courses</h2>
+      <p>
+        Your plan is stored in a private GitHub repository. Connect once on each device with a GitHub token.
+      </p>
+      <ol>
+        <li>
+          <a
+            href="https://github.com/settings/personal-access-tokens/new?name=Course+planner&amp;target_name=PauRoca06&amp;expires_in=365&amp;contents=write"
+            target="_blank"
+            rel="noopener"
+            >Create a token on GitHub</a
+          >
+        </li>
+        <li>Under Repository access, pick only <b>course-planner-data</b></li>
+        <li>Set Contents to Read and write, then paste the token here</li>
+      </ol>
+      <label for="token">GitHub token</label
+      ><input id="token" type="password" autocomplete="current-password" required />
+      <p class="err" id="signerr" role="alert"></p>
+      <button class="main">Connect</button>
+    </form>
+    <div id="app" data-view="planner" hidden>
+      <aside id="schedule" aria-label="Schedule">
+        <div id="cal"></div>
+        <div class="step">
+          <button id="prev" aria-label="Previous quarter">‹</button>
+          <h2 id="tname"></h2>
+          <button id="next" aria-label="Next quarter">›</button>
+        </div>
+        <p class="meta" id="tmeta"></p>
+        <div id="pins"></div>
+      </aside>
+      <main>
+        <section id="planner">
+          <div id="checks" hidden></div>
+          <div id="board"></div>
+        </section>
+        <section id="reqs">
+          <div class="card">
+            <h2>Ways <span class="sub" id="wsum"></span></h2>
+            <div id="ways"></div>
+            <p class="note">
+              Filled is done, outlined is planned, dashed is missing. Each course counts toward one Way, even
+              if it lists two. It needs a letter grade (unless only offered S/NC) and at least 3 units, except
+              CE. Maybes aren’t counted.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Units</h2>
+            <div id="units"></div>
+          </div>
+          <div class="card">
+            <h2>Other university requirements</h2>
+            <div id="gers"></div>
+          </div>
+          <div class="card">
+            <h2>Backup</h2>
+            <p class="note">Save your whole plan as a spreadsheet file.</p>
+            <p><button id="csv">Export CSV</button> <button id="signout">Disconnect this browser</button></p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog id="dlg" aria-labelledby="dt">
+      <h2 id="dt"></h2>
+      <p class="note" id="info"></p>
+      <div class="f">
+        <label>Course code<input id="code" autocomplete="off" maxlength="30" /></label
+        ><label
+          >Units<input id="unitsIn" type="number" min="0" max="30" step="1" inputmode="numeric"
+        /></label>
+        <label class="w">Title<input id="title" autocomplete="off" maxlength="200" /></label>
+        <label>Quarter<select id="term"></select></label
+        ><label
+          >Status<select id="status">
+            <option value="done">Done</option>
+            <option value="planned">Planned</option>
+            <option value="maybe">Maybe</option>
+          </select></label
+        >
+        <label class="w">Counts toward<select id="program"></select></label>
+        <label>Way<select id="way"></select></label><label>Second Way<select id="way2"></select></label>
+        <label class="w">Notes<textarea id="notes" rows="2" maxlength="4000"></textarea></label>
+        <label class="w"><input id="repeat" type="checkbox" /> Can be taken more than once</label>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <div class="foot">
+        <button id="del">Delete</button><span></span><button id="cancel">Cancel</button
+        ><button id="save" class="main">Save</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
