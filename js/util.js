@@ -1,5 +1,4 @@
 // Shared state and small helpers.
-import {store} from "./store.js";
 
 export const $ = (id) => document.getElementById(id);
 export const QN = ["Autumn", "Winter", "Spring", "Summer"],
@@ -76,8 +75,6 @@ export async function save(p, ok, undo) {
     return false;
   }
 }
-export const move = (c, t) =>
-  save(store.put({...c, term: t}), `${c.code} moved to ${label(t)}`, () => save(store.put(c)));
 
 export function view(v) {
   $("app").dataset.view = v;

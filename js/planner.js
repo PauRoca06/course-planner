@@ -15,7 +15,6 @@ import {
   thisTerm,
   toast,
   save,
-  move,
   view,
 } from "./util.js";
 import {waysOf, renderReqs} from "./requirements.js";
@@ -24,6 +23,9 @@ import {edit} from "./editor.js";
 import {store} from "./store.js";
 
 const openYears = {};
+
+const move = (c, t) =>
+  save(store.put({...c, term: t}), `${c.code} moved to ${label(t)}`, () => save(store.put(c)));
 
 function slip(c) {
   const b = el(

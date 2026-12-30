@@ -4,6 +4,7 @@ import {waysOf} from "./requirements.js";
 import {renderSchedule} from "./schedule.js";
 import {mark, render} from "./planner.js";
 import {search} from "./search.js";
+import {loadCatalog} from "./catalog.js";
 import {store} from "./store.js";
 
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => view(b.dataset.view)));
@@ -47,46 +48,58 @@ $("csv").onclick = async () => {
 
 view("planner");
 
-async function start() {
+async function startCatalog() {
   try {
-    await store.load();
-  } catch (e) {
-    $("msg").textContent = e.signin ? "" : e.message;
-    $("signin").hidden = !e.signin;
-    $("signerr").textContent = e.signin ? e.message : "";
-    return;
-  }
-  $("msg").textContent = "";
-  $("signin").hidden = true;
-  for (const id of ["app", "find", "tabs"]) $(id).hidden = false;
-  render();
-  try {
-    const catalog = await store.loadCatalog();
-    state.catalogYear = catalog.year;
-    state.catalog = new Map(catalog.courses.map((c) => [c.code, c]));
-    render();
+    const {year, courses} = await loadCatalog();
+    state.catalogYear = year;
+    state.catalog = courses;
+    if (!$("app").hidden) render();
     if ($("q").value) search();
   } catch {
     toast("The course list couldn’t be loaded, so search and class times are off.");
   }
 }
 
-store.onChange = (plan) => {
-  state.programs = plan.programs;
-  state.items = plan.courses;
-  if (!$("app").hidden) render();
-};
-$("signin").onsubmit = (e) => {
-  e.preventDefault();
-  store.token = $("token").value.trim();
-  $("token").value = "";
-  start();
-};
-$("signout").onclick = () => {
-  store.token = "";
-  location.reload();
-};
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !$("app").hidden) store.load().catch(() => {});
+function show(signedIn, message = "") {
+  $("msg").textContent = "";
+  $("signin").hidden = signedIn;
+  $("signerr").textContent = message;
+  for (const id of ["app", "find", "tabs"]) $(id).hidden = !signedIn;
+}
+
+let problem = "";
+store.start({
+  onPlan({programs, courses}) {
+    state.programs = programs;
+    state.items = courses;
+    show(true);
+    render();
+  },
+  onSignedOut() {
+    show(false, problem);
+    problem = "";
+  },
+  onError(reason) {
+    if (reason === "account") {
+      problem = "That Google account can’t open this planner. Try another one.";
+      store.signOut();
+    } else {
+      $("msg").textContent = "Your courses couldn’t be loaded. Check your connection and reload.";
+    }
+  },
 });
-start();
+startCatalog();
+
+$("google").onclick = async () => {
+  $("signerr").textContent = "";
+  try {
+    await store.signIn();
+  } catch (error) {
+    if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(error.code)) return;
+    $("signerr").textContent =
+      error.code === "auth/popup-blocked"
+        ? "Your browser blocked the Google window. Allow pop-ups for this site and try again."
+        : "Sign-in didn’t work. Check your connection and try again.";
+  }
+};
+$("signout").onclick = () => store.signOut();
