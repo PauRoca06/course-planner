@@ -23,7 +23,6 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `index.html`, `style.css`              | Page and styles                            |
 | `js/main.js`                           | Starts the page                            |
 | `js/store.js`, `js/firebase-config.js` | Google sign-in and saving, with Firebase   |
-| `firestore.rules`                      | Who can read and change the courses        |
 | `js/planner.js`                        | Years by quarter                           |
 | `js/schedule.js`                       | Week calendar and sections                 |
 | `js/requirements.js`                   | Requirement checks                         |
@@ -31,6 +30,6 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/util.js`                           | Shared state and helpers                   |
 | `js/catalog.js`, `catalog.json`        | Stanford’s public course list for one year |
 
-Run it with `python3 -m http.server`, and test it with `node --test`. Pushing to `main` updates the site.
+Run the tests with `node --test`. Pushing to `main` updates the site.
 
 To load a new year of courses, run `python3 scripts/fetch_catalog.py 2027` (for 2027-28), then commit and push.

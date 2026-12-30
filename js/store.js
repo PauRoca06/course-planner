@@ -22,8 +22,8 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const plan = () => doc(db, "plans", auth.currentUser.uid);
-const courseDoc = (id) => doc(plan(), "courses", id);
+const plan = doc(db, "plans", "main");
+const courseDoc = (id) => doc(plan, "courses", id);
 
 // Firestore holds offline writes until later, so say straight away when a change can't be saved now.
 async function online(write) {
@@ -40,9 +40,9 @@ export const store = {
       if (!user) return onSignedOut();
       const failed = (error) => onError(error.code === "permission-denied" ? "account" : "connection");
       try {
-        const programs = (await getDoc(plan())).data()?.programs || [];
+        const programs = (await getDoc(plan)).data()?.programs || [];
         stop = onSnapshot(
-          collection(plan(), "courses"),
+          collection(plan, "courses"),
           (list) => onPlan({programs, courses: list.docs.map((d) => ({...d.data(), id: d.id}))}),
           failed,
         );
