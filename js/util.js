@@ -28,6 +28,16 @@ export const label = (t) => {
   const [y, q] = split(t);
   return QN[q] + " " + (q ? y + 1 : y);
 };
+export const shift = (t, n) => {
+  const [y, q] = split(t),
+    i = y * 4 + q + n;
+  return Math.floor(i / 4) + "-" + (i % 4);
+};
+// Shows another quarter. main.js redraws what depends on it.
+export const pickTerm = (t) => {
+  state.term = t;
+  document.dispatchEvent(new Event("term"));
+};
 export const units = (a) => a.reduce((s, c) => s + (Number(c.units) || 0), 0);
 export const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 export const programs = () => [...state.programs, {id: "other", name: "Other / not assigned"}];

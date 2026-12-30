@@ -227,16 +227,31 @@ nav [data-view="schedule"] {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  max-height: min(480px, 65vh);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 70vh);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 14px 40px rgb(10 12 30/0.22);
-  padding: 6px;
+  padding: 8px;
+}
+#hits .step {
+  flex: none;
+  margin: 0 0 6px;
+  background: var(--panel);
+}
+#hits p {
+  padding: 8px 12px;
+}
+#list {
+  overflow: auto;
 }
 .hit {
-  display: block;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
   text-align: left;
   border: 0;
@@ -248,17 +263,36 @@ nav [data-view="schedule"] {
 .hit:focus-visible {
   background: var(--panel);
 }
+.hit:focus-visible {
+  outline-offset: -2px;
+}
 .hit b {
   font-weight: 650;
 }
-.hit .t {
-  display: block;
-}
+.hit .t,
 .hit .note {
   display: block;
 }
-#hits p {
-  padding: 12px;
+.pick {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--act);
+  border-radius: 99px;
+  color: var(--act);
+  font-size: 14px;
+  font-weight: 600;
+}
+.hit.on .pick {
+  background: var(--act);
+  color: var(--on);
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--act);
+  font-size: inherit;
+  text-decoration: underline;
 }
 
 #app {
@@ -373,7 +407,12 @@ main {
   border-top: 1px solid var(--line);
   padding: 12px 0;
 }
-.pin > button {
+.ph {
+  display: flex;
+  gap: 6px;
+  align-items: start;
+}
+.ph > button:first-child {
   display: flex;
   gap: 9px;
   width: 100%;
@@ -383,11 +422,22 @@ main {
   padding: 0;
   font-weight: 400;
 }
-.pin > button b {
+.ph > button b {
   font-weight: 650;
 }
-.pin > button:hover b {
+.ph > button:hover b {
   color: var(--act);
+}
+.x {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -3px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--soft);
+  font-size: 17px;
+  line-height: 1;
 }
 .dot {
   flex: none;
@@ -670,9 +720,13 @@ dialog::backdrop {
   gap: 12px;
   margin: 12px 0;
 }
-.f label {
+.f label,
+.f div {
   font-size: 14px;
   font-weight: 500;
+}
+.f .step {
+  margin: 3px 0 0;
 }
 .f .w {
   grid-column: 1/-1;

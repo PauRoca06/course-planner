@@ -1,22 +1,20 @@
 // Starts the page and wires up the header, quarter arrows and backup.
-import {$, state, el, split, label, programOf, toast, view} from "./util.js";
+import {$, state, el, label, programOf, shift, pickTerm, toast, view} from "./util.js";
 import {waysOf} from "./requirements.js";
 import {renderSchedule} from "./schedule.js";
 import {mark, render} from "./planner.js";
-import {search} from "./search.js";
+import {refresh} from "./search.js";
 import {loadCatalog} from "./catalog.js";
 import {store} from "./store.js";
 
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => view(b.dataset.view)));
-const step = (n) => {
-  const [y, q] = split(state.term),
-    i = y * 4 + q + n;
-  state.term = ((i / 4) | 0) + "-" + (i % 4);
+document.addEventListener("term", () => {
   renderSchedule();
   mark();
-};
-$("prev").onclick = () => step(-1);
-$("next").onclick = () => step(1);
+  refresh();
+});
+$("prev").onclick = () => pickTerm(shift(state.term, -1));
+$("next").onclick = () => pickTerm(shift(state.term, 1));
 $("csv").onclick = async () => {
   const e = (v) => {
     v = String(v ?? "");
@@ -54,7 +52,7 @@ async function startCatalog() {
     state.catalogYear = year;
     state.catalog = courses;
     if (!$("app").hidden) render();
-    if ($("q").value) search();
+    refresh();
   } catch {
     toast("The course list couldn’t be loaded, so search and class times are off.");
   }
@@ -74,6 +72,7 @@ store.start({
     state.items = courses;
     show(true);
     render();
+    refresh();
   },
   onSignedOut() {
     show(false, problem);

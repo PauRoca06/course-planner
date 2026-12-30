@@ -28,7 +28,15 @@
           aria-controls="hits"
         />
         <select id="qway" aria-label="Filter by Way"></select>
-        <div id="hits" hidden></div>
+        <div id="hits" hidden>
+          <div class="step">
+            <button id="qprev" aria-label="Previous quarter">‹</button>
+            <h2 id="into" aria-live="polite"></h2>
+            <button id="qnext" aria-label="Next quarter">›</button>
+          </div>
+          <div id="list"></div>
+          <p class="note">Not in the list? <button id="byhand" class="link">Add it by hand</button></p>
+        </div>
       </div>
       <nav id="tabs" aria-label="Views" hidden>
         <button data-view="schedule">Schedule</button><button data-view="planner">Planner</button
@@ -93,8 +101,16 @@
           >Units<input id="unitsIn" type="number" min="0" max="30" step="1" inputmode="numeric"
         /></label>
         <label class="w">Title<input id="title" autocomplete="off" maxlength="200" /></label>
-        <label>Quarter<select id="term"></select></label
-        ><label
+        <div class="w">
+          Quarter
+          <div class="step">
+            <button id="tprev" aria-label="Previous quarter">‹</button>
+            <b id="term" aria-live="polite"></b>
+            <button id="tnext" aria-label="Next quarter">›</button>
+          </div>
+          <button id="noterm" class="link">Move to Ideas</button>
+        </div>
+        <label class="w"
           >Status<select id="status">
             <option value="done">Done</option>
             <option value="planned">Planned</option>

@@ -1,9 +1,11 @@
 // The add and edit window.
-import {$, QN, state, el, ended, label, programs, programOf, years, save} from "./util.js";
+import {$, QN, state, el, label, programs, programOf, shift, save} from "./util.js";
 import {WAYS, waysOf} from "./requirements.js";
+import {guess, newId, remove, statusIn} from "./actions.js";
 import {store} from "./store.js";
 
-let editing = null;
+let editing = null,
+  term = "";
 
 export const opts = (sel, pairs, v) => {
   sel.replaceChildren(
@@ -15,7 +17,6 @@ export const opts = (sel, pairs, v) => {
   );
   sel.value = v;
 };
-export const guess = (code) => state.programs.find((p) => p.subject === code.split(" ")[0])?.id || "other";
 function info() {
   const code = $("code").value.trim().toUpperCase(),
     k = state.catalog?.get(code),
@@ -32,14 +33,21 @@ function info() {
     a,
   );
 }
+function setTerm(t) {
+  term = t;
+  $("term").textContent = t ? label(t) : "Ideas (no quarter)";
+  $("noterm").hidden = !t;
+}
+$("tprev").onclick = () => setTerm(term ? shift(term, -1) : state.term);
+$("tnext").onclick = () => setTerm(term ? shift(term, 1) : state.term);
+$("noterm").onclick = () => {
+  setTerm("");
+  $("tnext").focus();
+};
 export function edit(c, pre = {}) {
   editing = c;
-  const v = c || {status: pre.term && ended(pre.term) ? "done" : "planned", term: "", ...pre},
-    ys = years(),
-    ts = [["", "Ideas (no quarter)"]];
-  for (const y of [...ys, ys.at(-1) + 1])
-    for (let q = 0; q < 4; q++) ts.push([y + "-" + q, label(y + "-" + q)]);
-  opts($("term"), ts, v.term || "");
+  const v = c || {status: statusIn(pre.term), ...pre};
+  setTerm(v.term || "");
   opts(
     $("program"),
     programs().map((p) => [p.id, p.name]),
@@ -90,11 +98,11 @@ $("save").onclick = async () => {
   if ($("unitsIn").value === "" || !(u >= 0 && u <= 30))
     return fail("Enter the units, from 0 to 30.", "unitsIn");
   const d = {
-    id: editing?.id || "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    id: editing?.id || newId(),
     code,
     title: $("title").value.trim(),
     units: u,
-    term: $("term").value,
+    term,
     status: $("status").value,
     program: $("program").value,
     ways: [...new Set([$("way").value, $("way2").value].filter(Boolean))],
@@ -117,5 +125,5 @@ $("dlg").addEventListener("keydown", (e) => {
 $("del").onclick = () => {
   const c = editing;
   $("dlg").close();
-  save(store.remove(c), c.code + " deleted", () => save(store.put(c), c.code + " restored"));
+  remove(c);
 };

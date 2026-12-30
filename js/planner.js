@@ -13,6 +13,7 @@ import {
   inTerm,
   years,
   thisTerm,
+  pickTerm,
   toast,
   save,
   view,
@@ -20,12 +21,11 @@ import {
 import {waysOf, renderReqs} from "./requirements.js";
 import {sectionsOf, renderSchedule} from "./schedule.js";
 import {edit} from "./editor.js";
+import {searchFor} from "./search.js";
+import {move} from "./actions.js";
 import {store} from "./store.js";
 
 const openYears = {};
-
-const move = (c, t) =>
-  save(store.put({...c, term: t}), `${c.code} moved to ${label(t)}`, () => save(store.put(c)));
 
 function slip(c) {
   const b = el(
@@ -69,9 +69,7 @@ export function quarter(t) {
   if (t) {
     h.title = "Show in schedule";
     h.onclick = () => {
-      state.term = t;
-      renderSchedule();
-      mark();
+      pickTerm(t);
       if (innerWidth <= 960) view("schedule");
     };
   }
@@ -79,7 +77,7 @@ export function quarter(t) {
   s.dataset.t = t;
   const a = el("button", "add", "Add");
   a.setAttribute("aria-label", "Add a course to " + label(t));
-  a.onclick = () => edit(null, {term: t});
+  a.onclick = () => searchFor(t);
   s.append(a);
   s.ondragover = (e) => {
     e.preventDefault();

@@ -7,8 +7,9 @@ A four-year course planner for Stanford, in the style of OnCourse.
 ## How to use it
 
 1. **Sign in** with Google.
-2. **Add a course.** Search by code or title, pick a result, choose the quarter and save.
-3. **Move a course.** Drag it to another quarter, or click it and change the quarter.
+2. **Add a course.** Click **Add** in a quarter (or the search box), use the ‹ › arrows to change quarter, and click a
+   course to add it.
+3. **Move a course.** Drag it to another quarter, or click it and use the arrows. The × in the schedule removes it.
 4. **Plan your week.** Click a quarter's name to see its calendar, then tick the sections you want.
 5. **Check requirements.** The Requirements tab shows Ways, COLLEGE, Writing and unit totals.
 
@@ -26,7 +27,8 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/planner.js`                        | Years by quarter                           |
 | `js/schedule.js`                       | Week calendar and sections                 |
 | `js/requirements.js`                   | Requirement checks                         |
-| `js/search.js`, `js/editor.js`         | Catalog search, add and edit window        |
+| `js/search.js`, `js/editor.js`         | Catalog search and the edit window         |
+| `js/actions.js`                        | Add, move and remove, with undo            |
 | `js/util.js`                           | Shared state and helpers                   |
 | `js/catalog.js`, `catalog.json`        | Stanford’s public course list for one year |
 

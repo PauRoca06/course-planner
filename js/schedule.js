@@ -1,6 +1,7 @@
 // Week calendar and the sections pinned for one quarter.
 import {$, DAY, state, el, split, label, units, plural, inTerm, time, save} from "./util.js";
 import {edit} from "./editor.js";
+import {remove} from "./actions.js";
 import {store} from "./store.js";
 
 export const sectionsOf = (c, t = c.term) => {
@@ -76,9 +77,12 @@ export function renderSchedule() {
           el("span", "", el("b", "", c.code), el("span", "ct", c.title)),
           el("span", "un", plural(c.units, "unit")),
         ),
-        p = el("div", "pin", b);
+        x = el("button", "x", "×"),
+        p = el("div", "pin", el("div", "ph", b, x));
       dot.style.setProperty("--c", `var(--c${i % 8})`);
       b.onclick = () => edit(c);
+      x.setAttribute("aria-label", "Remove " + c.code);
+      x.onclick = () => remove(c);
       const all = sectionsOf(c),
         on = chosen(c).map((s) => s.id);
       const row = (s) => {
