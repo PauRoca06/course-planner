@@ -2,7 +2,7 @@
 //   members/{email}          which plan that account opens; only the site owner can add one
 //   plans/{plan}             majors and minors
 //   plans/{plan}/courses/*   courses
-//   plans/{plan}/descriptions/{subject}   optional private copies of course descriptions
+//   plans/{plan}/descriptions/*   optional private copies of course descriptions, such as CS-2 for CS 200s
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
   getAuth,
@@ -28,7 +28,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let plan = null; // the signed-in person's plan
-const descriptions = new Map(); // one request per subject
+const descriptions = new Map(); // one request per document
 const courseDoc = (id) => doc(plan, "courses", id);
 
 // Firestore holds offline writes until later, so say straight away when a change can't be saved now.
@@ -90,11 +90,13 @@ export const store = {
   // The text, or "" when there's no copy for this account or it can't be read right now.
   async description(code) {
     const [subject, number] = code.split(" ");
-    if (!descriptions.has(subject)) descriptions.set(subject, getDoc(doc(plan, "descriptions", subject)));
+    if (!number) return "";
+    const group = `${subject}-${number[0]}`; // a whole subject can be too big for one document
+    if (!descriptions.has(group)) descriptions.set(group, getDoc(doc(plan, "descriptions", group)));
     try {
-      return (await descriptions.get(subject)).data()?.courses[number] || "";
+      return (await descriptions.get(group)).data()?.courses[number] || "";
     } catch {
-      descriptions.delete(subject);
+      descriptions.delete(group);
       return "";
     }
   },
