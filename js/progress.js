@@ -1,5 +1,5 @@
 // One card per degree: what's covered, what's planned and what's missing.
-import {$, state, el, units, plural, programColor} from "./util.js";
+import {$, state, el, units, plural, programColor, view} from "./util.js";
 import {audit} from "./audit.js";
 
 const amount = (n, by) => (by === "unit" ? plural(n, "unit") : plural(n, by));
@@ -12,6 +12,27 @@ function bar(done, got, need) {
   b.setAttribute("role", "img");
   b.setAttribute("aria-label", `${done} done, ${got} of ${need} covered`);
   return b;
+}
+// A small summary for the top of the planner. It opens the full requirements.
+export function tile(name, color, done, got, need, text) {
+  const dot = el("span", "dot"),
+    b = el(
+      "button",
+      "tile",
+      el("span", "tn", color ? dot : null, name),
+      el("b", "", text),
+      bar(done, got, need),
+    );
+  if (color) dot.style.setProperty("--c", color);
+  b.onclick = () => view("reqs");
+  return b;
+}
+function degreeTile({program, degree, rows, extra}) {
+  const color = programColor(program);
+  if (!degree) return tile(program.name, color, 0, 0, 1, plural(units(extra), "unit"));
+  const share = (key) => rows.reduce((sum, r) => sum + Math.min(1, r[key] / r.need), 0),
+    covered = rows.filter((r) => !r.short).length;
+  return tile(program.name, color, share("done"), share("got"), rows.length, `${covered} of ${rows.length}`);
 }
 function chips(courses) {
   return courses.map((c) => {
@@ -112,4 +133,5 @@ export function renderDegrees(firm, checks) {
     ),
   );
   if (document.activeElement !== $("credit")) $("credit").value = state.credit || "";
+  return [...reports.map(degreeTile), tile("Units", null, done, total, need, `${total} of ${need}`)];
 }

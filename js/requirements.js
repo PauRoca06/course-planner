@@ -1,5 +1,6 @@
 // Ways, other university requirements and unit totals.
 import {$, el, plural} from "./util.js";
+import {tile} from "./progress.js";
 
 export const WAYS = {
   AII: ["Aesthetic and interpretive", 2],
@@ -97,4 +98,6 @@ export function renderReqs(firm, checks) {
       "The language requirement isn’t tracked here, because a test score or placement can cover it. Check it in MAP, along with your degree requirements.",
     ),
   );
+  const done = got.filter((s) => s.c.status === "done").length;
+  return tile("Ways", null, done, got.length, slots.length, `${got.length} of ${slots.length}`);
 }

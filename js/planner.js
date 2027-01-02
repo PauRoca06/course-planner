@@ -3,7 +3,6 @@ import {
   $,
   state,
   el,
-  split,
   ended,
   label,
   units,
@@ -18,9 +17,10 @@ import {
   save,
   view,
 } from "./util.js";
+import {marks, problem, isOffered} from "./offered.js";
 import {waysOf, renderReqs} from "./requirements.js";
 import {renderDegrees} from "./progress.js";
-import {sectionsOf, renderSchedule} from "./schedule.js";
+import {renderSchedule} from "./schedule.js";
 import {edit} from "./editor.js";
 import {searchFor} from "./search.js";
 import {move} from "./actions.js";
@@ -28,25 +28,42 @@ import {store} from "./store.js";
 
 const openYears = {};
 
+// While a course is dragged, each coming quarter says whether it's offered then.
+function showOffers(c) {
+  for (const q of document.querySelectorAll(".q")) {
+    const t = q.dataset.t,
+      offered = c && t && !ended(t) ? isOffered(c, t) : null;
+    if (offered == null) delete q.dataset.offer;
+    else q.dataset.offer = offered ? "Offered" : "Not offered";
+  }
+}
 function slip(c) {
-  const b = el(
-    "button",
-    "c " + c.status,
-    el("span", "cl", el("b", "", c.code), el("span", "u", (c.status === "maybe" ? "maybe, " : "") + c.units)),
-    c.title ? el("span", "ct", c.title) : null,
-  );
-  const w = waysOf(c),
-    x = [w.length && (w.length > 1 ? "Ways: " : "Way: ") + w.join(" or "), c.notes && "Has notes"]
-      .filter(Boolean)
-      .join(", ");
-  if (x) b.append(el("span", "cw", x));
+  const code = el("button", "code", c.code),
+    planned = c.status !== "done",
+    wrong = problem(c),
+    b = el(
+      "div",
+      "c " + c.status,
+      el("span", "cl", code, el("span", "u", (c.status === "maybe" ? "maybe, " : "") + c.units)),
+      c.title ? el("span", "ct", c.title) : null,
+      el(
+        "span",
+        "cf",
+        ...waysOf(c).map((w) => el("span", "way-tag", w)),
+        planned ? marks(c, (t) => move(c, t)) : null,
+      ),
+      wrong ? el("span", "cw", wrong) : null,
+    );
+  b.title = [c.title, c.notes].filter(Boolean).join("\n");
   b.style.setProperty("--c", programColor(state.counted.get(c.id)?.program || programOf(c)));
   b.onclick = () => edit(c);
   b.draggable = true;
   b.ondragstart = (e) => {
     e.dataTransfer.setData("text/plain", c.id);
     e.dataTransfer.effectAllowed = "move";
+    showOffers(c);
   };
+  b.ondragend = () => showOffers(null);
   return b;
 }
 export function quarter(t) {
@@ -56,7 +73,7 @@ export function quarter(t) {
   const h = el(
     t ? "button" : "div",
     "qh",
-    el("h3", "", label(t)),
+    el("h3", "", label(t), t && t === thisTerm() ? el("span", "nowtag", "Now") : null),
     el(
       "span",
       "u" + (t && firm > 20 ? " hi" : ""),
@@ -101,8 +118,8 @@ export function render() {
   state.term ??= thisTerm();
   const firm = state.items.filter((c) => c.term && c.status !== "maybe"),
     checks = [];
-  renderDegrees(firm, checks);
-  renderReqs(firm, checks);
+  $("summary").hidden = !state.items.length;
+  $("summary").replaceChildren(...renderDegrees(firm, checks), renderReqs(firm, checks));
   renderSchedule();
   const by = {};
   firm.forEach((c) => (by[c.term] ??= []).push(c));
@@ -118,10 +135,11 @@ export function render() {
           toast(label(t) + " marked done");
         },
       ]);
-    else if (state.catalog && split(t)[0] === state.catalogYear)
-      for (const c of late)
-        if (state.catalog.has(c.code) && !sectionsOf(c).length)
-          checks.push([`${c.code} has no class listed in ${label(t)}.`]);
+  }
+  for (const c of firm) {
+    const wrong = problem(c);
+    if (wrong)
+      checks.push([`${c.code} in ${label(c.term)}: ${wrong[0].toLowerCase() + wrong.slice(1)}.`, null, c]);
   }
   const codes = {};
   firm.filter((c) => !c.repeat).forEach((c) => (codes[c.code] ??= []).push(c));
@@ -140,8 +158,13 @@ export function render() {
     el(
       "ul",
       "",
-      ...checks.map(([t, f]) => {
+      ...checks.map(([t, f, c]) => {
         const li = el("li", "", t);
+        if (c) {
+          const b = el("button", "", "Change");
+          b.onclick = () => edit(c);
+          li.append(b);
+        }
         if (f) {
           const b = el("button", "", "Mark done");
           b.onclick = f;

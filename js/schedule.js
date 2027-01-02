@@ -1,7 +1,8 @@
 // Week calendar and the sections pinned for one quarter.
 import {$, DAY, state, el, split, label, units, plural, inTerm, time, save} from "./util.js";
 import {edit} from "./editor.js";
-import {remove} from "./actions.js";
+import {remove, setUnits} from "./actions.js";
+import {unitRange} from "./offered.js";
 import {store} from "./store.js";
 
 export const sectionsOf = (c, t = c.term) => {
@@ -16,6 +17,17 @@ const chosen = (c) => {
     ? s.filter((x) => c.sections.includes(x.id))
     : s.filter((x) => x.meets.length).slice(0, 1);
 };
+// A menu of the units the course allows, or plain text when there's no choice.
+function unitPicker(c) {
+  const [min, max] = unitRange(c) || [];
+  if (!(max > min) || c.units < min || c.units > max) return el("span", "un", plural(c.units, "unit"));
+  const s = el("select", "un");
+  for (let n = min; n <= max; n++) s.append(new Option(plural(n, "unit"), n));
+  s.value = c.units;
+  s.setAttribute("aria-label", "Units for " + c.code);
+  s.onchange = () => setUnits(c, Number(s.value)).then((ok) => ok || renderSchedule());
+  return s;
+}
 export function renderSchedule() {
   const list = inTerm(state.term),
     evs = [];
@@ -70,15 +82,9 @@ export function renderSchedule() {
   $("pins").replaceChildren(
     ...list.map((c, i) => {
       const dot = el("span", "dot"),
-        b = el(
-          "button",
-          "",
-          dot,
-          el("span", "", el("b", "", c.code), el("span", "ct", c.title)),
-          el("span", "un", plural(c.units, "unit")),
-        ),
+        b = el("button", "", dot, el("span", "", el("b", "", c.code), el("span", "ct", c.title))),
         x = el("button", "x", "×"),
-        p = el("div", "pin", el("div", "ph", b, x));
+        p = el("div", "pin", el("div", "ph", b, unitPicker(c), x));
       dot.style.setProperty("--c", `var(--c${i % 8})`);
       b.onclick = () => edit(c);
       x.setAttribute("aria-label", "Remove " + c.code);

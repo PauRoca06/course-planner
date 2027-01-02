@@ -75,6 +75,7 @@
               database.
             </p>
           </div>
+          <div id="summary" aria-label="Progress" hidden></div>
           <div id="checks" hidden></div>
           <div id="board"></div>
         </section>
@@ -132,8 +133,11 @@
       <div class="f">
         <label>Course code<input id="code" autocomplete="off" maxlength="30" /></label
         ><label
-          >Units<input id="unitsIn" type="number" min="0" max="30" step="1" inputmode="numeric"
-        /></label>
+          >Units<input id="unitsIn" type="number" min="0" max="30" step="1" inputmode="numeric" /><span
+            class="note"
+            id="unitsNote"
+          ></span
+        ></label>
         <label class="w">Title<input id="title" autocomplete="off" maxlength="200" /></label>
         <div class="w">
           Quarter
@@ -141,6 +145,9 @@
             <button id="tprev" aria-label="Previous quarter">‹</button>
             <b id="term" aria-live="polite"></b>
             <button id="tnext" aria-label="Next quarter">›</button>
+          </div>
+          <div class="offer">
+            <span id="offered"></span><span class="no" id="offerNote" aria-live="polite"></span>
           </div>
           <button id="noterm" class="link">Move to Ideas</button>
         </div>

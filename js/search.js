@@ -1,8 +1,9 @@
 // Catalog search. Results are added straight to the quarter shown above them.
-import {$, QN, state, el, split, label, units, plural, inTerm, shift, pickTerm} from "./util.js";
+import {$, state, el, split, label, units, plural, inTerm, shift, pickTerm} from "./util.js";
 import {WAYS} from "./requirements.js";
 import {opts, edit} from "./editor.js";
 import {add, remove} from "./actions.js";
+import {marks, isOffered} from "./offered.js";
 
 let ideas = false;
 const target = () => (ideas ? "" : state.term);
@@ -34,22 +35,21 @@ function row(k) {
   const facts = [
     k.min === k.max ? plural(k.max, "unit") : `${k.min}–${k.max} units`,
     k.ways.join(" or "),
-    Object.keys(k.quarters)
-      .map((q) => QN[q])
-      .join(", ") || "no classes listed",
     elsewhere.length && "already in " + elsewhere.join(" and "),
   ];
+  const offered = isOffered(k, target()) !== false;
   const b = el(
     "button",
-    "hit" + (here ? " on" : ""),
+    "hit" + (here ? " on" : "") + (offered ? "" : " off"),
     el(
       "span",
       "",
       el("b", "", k.code),
       el("span", "t", k.title),
       el("span", "note", facts.filter(Boolean).join(" · ")),
+      marks({code: k.code, term: target()}),
     ),
-    el("span", "pick", here ? "Added ✓" : "+ Add"),
+    el("span", "pick", here ? "Added ✓" : offered ? "+ Add" : "Add anyway"),
   );
   b.dataset.code = k.code;
   b.title = here ? `Remove from ${label(target())}` : `Add to ${label(target())}`;

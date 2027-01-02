@@ -1,5 +1,5 @@
 // Changes to the plan. Each one can be undone from the message it shows.
-import {label, save} from "./util.js";
+import {label, plural, save} from "./util.js";
 import {newId, statusIn} from "./plan.js";
 import {store} from "./store.js";
 
@@ -20,7 +20,13 @@ export const add = (k, term) =>
     },
     `${k.code} added to ${label(term)}`,
   );
-export const move = (c, term) =>
-  save(store.put({...c, term}), `${c.code} moved to ${label(term)}`, () => save(store.put(c)));
+// Sections belong to a quarter, so a move leaves them behind.
+export const move = (c, term) => {
+  const moved = {...c, term};
+  delete moved.sections;
+  return save(store.put(moved), `${c.code} moved to ${label(term)}`, () => save(store.put(c)));
+};
+export const setUnits = (c, units) =>
+  save(store.put({...c, units}), `${c.code} set to ${plural(units, "unit")}`, () => save(store.put(c)));
 export const remove = (c) =>
   save(store.remove(c), `${c.code} removed from ${label(c.term)}`, () => save(store.put(c)));

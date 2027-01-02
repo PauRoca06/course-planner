@@ -1,9 +1,10 @@
 // The add and edit window.
-import {$, QN, state, el, label, programs, programOf, shift, save} from "./util.js";
+import {$, state, el, label, programs, programOf, shift, save} from "./util.js";
 import {WAYS, waysOf} from "./requirements.js";
 import {DEGREES} from "./degrees.js";
 import {remove} from "./actions.js";
 import {newId, statusIn} from "./plan.js";
+import {marks, problem, reviews, unitRange, unitText} from "./offered.js";
 import {store} from "./store.js";
 
 let editing = null,
@@ -19,27 +20,45 @@ export const opts = (sel, pairs, v) => {
   );
   sel.value = v;
 };
-function info() {
-  const code = $("code").value.trim().toUpperCase(),
-    k = state.catalog?.get(code),
-    p = $("info");
-  p.replaceChildren();
-  if (!k) return;
-  const qs = Object.keys(k.quarters).map((q) => QN[q]),
-    a = el("a", "", "ExploreCourses");
-  a.href = "https://explorecourses.stanford.edu/search?q=" + encodeURIComponent(code);
-  a.target = "_blank";
-  a.rel = "noopener";
-  p.append(
-    `${state.catalogYear}–${String(state.catalogYear + 1).slice(2)}: ${qs.length ? "offered " + qs.join(", ") : "no classes listed"}, ${k.min === k.max ? k.max : k.min + "–" + k.max} units. `,
-    a,
+// The course as the window shows it now.
+const draft = () => ({
+  code: $("code").value.trim().replace(/\s+/g, " ").toUpperCase(),
+  units: Number($("unitsIn").value),
+  term,
+  status: $("status").value,
+});
+// Shows when the course is offered and keeps the units within what it allows.
+function check() {
+  const c = draft(),
+    k = state.catalog?.get(c.code),
+    range = unitRange(c),
+    links = k && [
+      ["ExploreCourses", "https://explorecourses.stanford.edu/search?q=" + encodeURIComponent(c.code)],
+      ["Reviews on Carta", reviews(c.code)],
+    ];
+  $("info").replaceChildren(
+    ...(links || []).map(([text, href]) => {
+      const a = el("a", "", text);
+      Object.assign(a, {href, target: "_blank", rel: "noopener"});
+      return a;
+    }),
   );
+  $("offered").replaceChildren(...[marks({...c, status: "planned"}, setTerm)].filter(Boolean));
+  $("offerNote").textContent = problem(c);
+  Object.assign($("unitsIn"), {
+    min: range?.[0] ?? 0,
+    max: range?.[1] ?? 30,
+    readOnly: !!range && range[0] === range[1],
+  });
+  $("unitsNote").textContent = range ? (range[0] === range[1] ? "Fixed" : unitText(range)) : "";
 }
 function setTerm(t) {
   term = t;
   $("term").textContent = t ? label(t) : "Ideas (no quarter)";
   $("noterm").hidden = !t;
+  check();
 }
+$("unitsIn").oninput = $("status").onchange = check;
 $("tprev").onclick = () => setTerm(term ? shift(term, -1) : state.term);
 $("tnext").onclick = () => setTerm(term ? shift(term, 1) : state.term);
 $("noterm").onclick = () => {
@@ -71,7 +90,6 @@ function programChoices(v) {
 export function edit(c, pre = {}) {
   editing = c;
   const v = c || {status: statusIn(pre.term), ...pre};
-  setTerm(v.term || "");
   programChoices(v);
   ["way", "way2"].forEach((id, i) =>
     opts(
@@ -89,15 +107,15 @@ export function edit(c, pre = {}) {
   $("repeat").checked = !!v.repeat;
   $("err").textContent = "";
   $("del").hidden = !c;
-  info();
+  setTerm(v.term || "");
   $("dlg").showModal();
   (c ? $("cancel") : v.code ? $("save") : $("code")).focus();
 }
 // Typing a code the catalog knows fills in the rest.
 $("code").onchange = () => {
   const k = state.catalog?.get($("code").value.trim().replace(/\s+/g, " ").toUpperCase());
-  info();
   if (k && !editing && !$("title").value) fill(k);
+  check();
 };
 function fill(k) {
   $("title").value = k.title;
@@ -107,8 +125,8 @@ function fill(k) {
 }
 $("cancel").onclick = () => $("dlg").close();
 $("save").onclick = async () => {
-  const code = $("code").value.trim().replace(/\s+/g, " ").toUpperCase(),
-    u = Number($("unitsIn").value),
+  const {code, units: u} = draft(),
+    range = unitRange(draft()),
     fail = (t, id) => {
       $("err").textContent = t;
       if (id) $(id).focus();
@@ -116,6 +134,8 @@ $("save").onclick = async () => {
   if (!code) return fail("Enter a course code.", "code");
   if ($("unitsIn").value === "" || !(u >= 0 && u <= 30))
     return fail("Enter the units, from 0 to 30.", "unitsIn");
+  if (range && (u < range[0] || u > range[1]))
+    return fail(`${code} can be taken for ${unitText(range)} units.`, "unitsIn");
   const [program, part] = $("program").value.split("|");
   const d = {
     id: editing?.id || newId(),
