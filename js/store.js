@@ -2,6 +2,7 @@
 //   members/{email}          which plan that account opens; only the site owner can add one
 //   plans/{plan}             majors and minors
 //   plans/{plan}/courses/*   courses
+//   plans/{plan}/descriptions/{subject}   optional private copies of course descriptions
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
   getAuth,
@@ -27,6 +28,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let plan = null; // the signed-in person's plan
+const descriptions = new Map(); // one request per subject
 const courseDoc = (id) => doc(plan, "courses", id);
 
 // Firestore holds offline writes until later, so say straight away when a change can't be saved now.
@@ -51,6 +53,7 @@ export const store = {
         if (latest !== user) return;
         if (!member.exists()) return onError("account");
         plan = doc(db, "plans", member.data().plan);
+        descriptions.clear();
         let programs, credit, courses;
         const changed = () => programs && courses && onPlan({programs, credit, courses});
         stops = [
@@ -84,6 +87,17 @@ export const store = {
 
   put: ({id, ...course}) => online(() => setDoc(courseDoc(id), course)),
   remove: ({id}) => online(() => deleteDoc(courseDoc(id))),
+  // The text, or "" when there's no copy for this account or it can't be read right now.
+  async description(code) {
+    const [subject, number] = code.split(" ");
+    if (!descriptions.has(subject)) descriptions.set(subject, getDoc(doc(plan, "descriptions", subject)));
+    try {
+      return (await descriptions.get(subject)).data()?.courses[number] || "";
+    } catch {
+      descriptions.delete(subject);
+      return "";
+    }
+  },
   // Saves or removes many courses at once: either all of them or none.
   putAll: (courses) =>
     online(() => {

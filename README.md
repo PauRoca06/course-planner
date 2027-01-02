@@ -36,6 +36,7 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/programs.js`                       | Majors and minors                          |
 | `js/importer.js`, `js/csv.js`          | Import and export                          |
 | `js/plan.js`                           | What a new course starts with              |
+| `js/about.js`                          | Descriptions and links for a course        |
 | `js/offered.js`                        | Quarters and units each course allows      |
 | `js/actions.js`                        | Add, move and remove, with undo            |
 | `js/util.js`                           | Shared state and helpers                   |

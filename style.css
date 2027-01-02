@@ -266,6 +266,42 @@ nav [data-view="schedule"] {
   padding: 9px 12px;
   font-weight: 400;
 }
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.more {
+  margin-right: 6px;
+  padding: 5px 8px;
+  border: 0;
+  background: none;
+  color: var(--act);
+  font-size: 14px;
+}
+.about {
+  grid-column: 1/-1;
+  font-size: 14px;
+}
+.result .about {
+  padding: 2px 12px 12px;
+}
+#hits .about p {
+  padding: 0;
+}
+.about .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+}
+#info {
+  margin-top: 6px;
+}
+#info .about > p:first-child {
+  max-height: 9.5em;
+  overflow: auto;
+}
 .hit:hover,
 .hit:focus-visible {
   background: var(--panel);
@@ -978,9 +1014,6 @@ dialog::backdrop {
 }
 #unitsNote {
   float: right;
-}
-#info a + a {
-  margin-left: 14px;
 }
 .f .step {
   margin: 3px 0 0;

@@ -4,7 +4,8 @@ import {WAYS, waysOf} from "./requirements.js";
 import {DEGREES} from "./degrees.js";
 import {remove} from "./actions.js";
 import {newId, statusIn} from "./plan.js";
-import {marks, problem, reviews, unitRange, unitText} from "./offered.js";
+import {about} from "./about.js";
+import {marks, problem, unitRange, unitText} from "./offered.js";
 import {store} from "./store.js";
 
 let editing = null,
@@ -30,19 +31,11 @@ const draft = () => ({
 // Shows when the course is offered and keeps the units within what it allows.
 function check() {
   const c = draft(),
-    k = state.catalog?.get(c.code),
-    range = unitRange(c),
-    links = k && [
-      ["ExploreCourses", "https://explorecourses.stanford.edu/search?q=" + encodeURIComponent(c.code)],
-      ["Reviews on Carta", reviews(c.code)],
-    ];
-  $("info").replaceChildren(
-    ...(links || []).map(([text, href]) => {
-      const a = el("a", "", text);
-      Object.assign(a, {href, target: "_blank", rel: "noopener"});
-      return a;
-    }),
-  );
+    range = unitRange(c);
+  if ($("info").dataset.code !== c.code) {
+    $("info").dataset.code = c.code;
+    $("info").replaceChildren(...(state.catalog?.has(c.code) ? [about(c.code)] : []));
+  }
   $("offered").replaceChildren(...[marks({...c, status: "planned"}, setTerm)].filter(Boolean));
   $("offerNote").textContent = problem(c);
   Object.assign($("unitsIn"), {
@@ -107,6 +100,7 @@ export function edit(c, pre = {}) {
   $("repeat").checked = !!v.repeat;
   $("err").textContent = "";
   $("del").hidden = !c;
+  $("info").dataset.code = "";
   setTerm(v.term || "");
   $("dlg").showModal();
   (c ? $("cancel") : v.code ? $("save") : $("code")).focus();

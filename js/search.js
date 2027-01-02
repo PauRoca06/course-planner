@@ -3,9 +3,11 @@ import {$, state, el, split, label, units, plural, inTerm, shift, pickTerm} from
 import {WAYS} from "./requirements.js";
 import {opts, edit} from "./editor.js";
 import {add, remove} from "./actions.js";
+import {about} from "./about.js";
 import {marks, isOffered} from "./offered.js";
 
 let ideas = false;
+const opened = new Set(); // results showing their description
 const target = () => (ideas ? "" : state.term);
 
 function matches(q, way) {
@@ -54,7 +56,19 @@ function row(k) {
   b.dataset.code = k.code;
   b.title = here ? `Remove from ${label(target())}` : `Add to ${label(target())}`;
   b.onclick = () => (here ? remove(here) : add(k, target()));
-  return b;
+  // Opens the description under the row, so you can read it before adding.
+  const more = el("button", "more", "About");
+  const toggle = (open) => {
+    more.setAttribute("aria-expanded", open);
+    if (open) box.append(about(k.code));
+    else box.querySelector(".about")?.remove();
+    opened[open ? "add" : "delete"](k.code);
+  };
+  more.setAttribute("aria-label", "About " + k.code);
+  more.onclick = () => toggle(!opened.has(k.code));
+  const box = el("div", "result", b, more);
+  toggle(opened.has(k.code));
+  return box;
 }
 function results() {
   const q = $("q").value.trim().toLowerCase(),
@@ -82,6 +96,7 @@ function show() {
 function close() {
   $("hits").hidden = true;
   ideas = false;
+  opened.clear();
 }
 export const refresh = () => $("hits").hidden || show();
 export function searchFor(term) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {isOffered, problem, reviews, unitRange} from "../js/offered.js";
+import {isOffered, problem, unitRange} from "../js/offered.js";
 import {state} from "../js/util.js";
 
 state.catalogYear = 2026;
@@ -29,8 +29,4 @@ test("explains what's wrong with a planned course", () => {
   assert.equal(problem(course("CME 213", "2098-2")), "No classes listed in 2026–27");
   assert.equal(problem(course("CS 229", "2020-0", 5, "done")), "");
   assert.equal(problem(course("CS 229", "")), "");
-});
-
-test("links to a course's reviews", () => {
-  assert.equal(reviews("MS&E 111"), "https://carta-beta.stanford.edu/course/MS%26E111");
 });

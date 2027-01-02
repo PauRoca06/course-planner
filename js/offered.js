@@ -52,5 +52,3 @@ export function problem(c) {
   if (range && (c.units < range[0] || c.units > range[1])) return `Should be ${unitText(range)} units`;
   return "";
 }
-export const reviews = (code) =>
-  `https://carta-beta.stanford.edu/course/${encodeURIComponent(code.replace(/\s/g, ""))}`;
