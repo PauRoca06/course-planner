@@ -1,5 +1,6 @@
 // One card per degree: what's covered, what's planned and what's missing.
-import {$, state, el, units, plural, programColor, view} from "./util.js";
+import {$, state, el, units, plural, programColor} from "./util.js";
+import {go} from "./pages.js";
 import {audit} from "./audit.js";
 
 const amount = (n, by) => (by === "unit" ? plural(n, "unit") : plural(n, by));
@@ -24,7 +25,7 @@ export function tile(name, color, done, got, need, text) {
       bar(done, got, need),
     );
   if (color) dot.style.setProperty("--c", color);
-  b.onclick = () => view("reqs");
+  b.onclick = () => go({view: "reqs"});
   return b;
 }
 function degreeTile({program, degree, rows, extra}) {

@@ -15,13 +15,14 @@ import {
   pickTerm,
   toast,
   save,
-  view,
 } from "./util.js";
+import {go} from "./pages.js";
 import {marks, problem, isOffered} from "./offered.js";
 import {waysOf, renderReqs} from "./requirements.js";
 import {renderDegrees} from "./progress.js";
 import {renderSchedule} from "./schedule.js";
 import {edit} from "./editor.js";
+import {openCourse} from "./course.js";
 import {searchFor} from "./search.js";
 import {move} from "./actions.js";
 import {store} from "./store.js";
@@ -56,7 +57,7 @@ function slip(c) {
     );
   b.title = [c.title, c.notes].filter(Boolean).join("\n");
   b.style.setProperty("--c", programColor(state.counted.get(c.id)?.program || programOf(c)));
-  b.onclick = () => edit(c);
+  b.onclick = () => openCourse(c);
   b.draggable = true;
   b.ondragstart = (e) => {
     e.dataTransfer.setData("text/plain", c.id);
@@ -88,7 +89,7 @@ export function quarter(t) {
     h.title = "Show in schedule";
     h.onclick = () => {
       pickTerm(t);
-      if (innerWidth <= 960) view("schedule");
+      if (innerWidth <= 960) go({view: "schedule"});
     };
   }
   const s = el("section", "q", h, el("div", "slips", ...list.map(slip)));

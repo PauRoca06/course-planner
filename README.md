@@ -28,7 +28,8 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/main.js`                           | Starts the page                            |
 | `js/store.js`, `js/firebase-config.js` | Google sign-in and saving, with Firebase   |
 | `js/planner.js`                        | Years by quarter                           |
-| `js/schedule.js`                       | Week calendar and sections                 |
+| `js/schedule.js`                       | Week calendar for one quarter              |
+| `js/sections.js`                       | Class times and units, and choosing them   |
 | `js/requirements.js`                   | Ways, COLLEGE and Writing                  |
 | `js/degrees.js`                        | The rules for each degree                  |
 | `js/audit.js`, `js/progress.js`        | Degree checks and how they’re shown        |
@@ -36,7 +37,8 @@ Plain HTML, CSS and JavaScript with no build step or dependencies.
 | `js/programs.js`                       | Majors and minors                          |
 | `js/importer.js`, `js/csv.js`          | Import and export                          |
 | `js/plan.js`                           | What a new course starts with              |
-| `js/about.js`                          | Descriptions and links for a course        |
+| `js/course.js`                         | The page for one course                    |
+| `js/pages.js`                          | Which page is open, and going back         |
 | `js/offered.js`                        | Quarters and units each course allows      |
 | `js/actions.js`                        | Add, move and remove, with undo            |
 | `js/util.js`                           | Shared state and helpers                   |

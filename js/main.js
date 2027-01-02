@@ -1,34 +1,41 @@
 // Starts the page and wires up the header and quarter arrows.
-import {$, state, shift, pickTerm, toast, view} from "./util.js";
+import {$, state, shift, pickTerm, toast} from "./util.js";
+import {go, show as showPage} from "./pages.js";
 import {renderSchedule} from "./schedule.js";
 import {mark, render} from "./planner.js";
 import {refresh} from "./search.js";
 import {loadCatalog} from "./catalog.js";
 import {renderPrograms} from "./programs.js";
 import "./importer.js";
-import {edit} from "./editor.js";
+import {openCourse, renderCourse} from "./course.js";
 import {store} from "./store.js";
 
-document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => view(b.dataset.view)));
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => go({view: b.dataset.view})));
 document.addEventListener("term", () => {
   renderSchedule();
   mark();
+  renderCourse();
   refresh();
 });
 $("reqs").addEventListener("click", (e) => {
   const course = state.items.find((c) => c.id === e.target.dataset.course);
-  if (course) edit(course);
+  if (course) openCourse(course);
 });
 $("prev").onclick = () => pickTerm(shift(state.term, -1));
 $("next").onclick = () => pickTerm(shift(state.term, 1));
-view("planner");
+history.scrollRestoration = "manual";
+addEventListener("popstate", showPage);
+showPage();
 
 async function startCatalog() {
   try {
     const {year, courses} = await loadCatalog();
     state.catalogYear = year;
     state.catalog = courses;
-    if (!$("app").hidden) render();
+    if (!$("app").hidden) {
+      render();
+      renderCourse();
+    }
     refresh();
   } catch {
     toast("The course list couldn’t be loaded, so search and class times are off.");
@@ -52,9 +59,11 @@ store.start({
     $("welcome").hidden = courses.length > 0;
     renderPrograms();
     render();
+    renderCourse();
     refresh();
   },
   onSignedOut() {
+    go({view: "planner"});
     show(false, problem);
     problem = "";
   },

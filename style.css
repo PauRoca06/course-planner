@@ -279,29 +279,6 @@ nav [data-view="schedule"] {
   color: var(--act);
   font-size: 14px;
 }
-.about {
-  grid-column: 1/-1;
-  font-size: 14px;
-}
-.result .about {
-  padding: 2px 12px 12px;
-}
-#hits .about p {
-  padding: 0;
-}
-.about .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 6px;
-}
-#info {
-  margin-top: 6px;
-}
-#info .about > p:first-child {
-  max-height: 9.5em;
-  overflow: auto;
-}
 .hit:hover,
 .hit:focus-visible {
   background: var(--panel);
@@ -367,8 +344,9 @@ main {
   max-width: 1200px;
   width: 100%;
 }
-#app[data-view="planner"] #reqs,
-#app[data-view="reqs"] #planner {
+#app:not([data-view="reqs"]) #reqs,
+#app:not([data-view="course"]) #course,
+#app:is([data-view="reqs"], [data-view="course"]) #planner {
   display: none;
 }
 .days,
@@ -980,6 +958,153 @@ button.m:hover {
   background: var(--act);
   border: 1.5px solid var(--act);
 }
+/* One course, filling the space beside the schedule. */
+#course {
+  display: grid;
+  grid-template:
+    "back back" auto
+    "top top" auto
+    "body plan" auto / minmax(0, 1fr) 290px;
+  gap: 18px 36px;
+  align-items: start;
+}
+.back {
+  grid-area: back;
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  color: var(--act);
+  font-weight: 600;
+}
+.top {
+  grid-area: top;
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) var(--fill), var(--card));
+}
+.top h2 {
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: 0;
+}
+.top .code {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+#course dl {
+  margin: 0;
+}
+#course dt {
+  color: var(--soft);
+  font-size: 13.5px;
+}
+#course dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  margin-top: 20px !important;
+}
+.facts dd {
+  font-size: 18px;
+  font-weight: 650;
+}
+#course .m {
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.body {
+  grid-area: body;
+}
+.body h3,
+.plan > h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.text {
+  max-width: 68ch;
+  margin-top: 8px;
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 12px;
+}
+.body .row + h3 {
+  margin-top: 32px;
+}
+.terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.term {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.term.off {
+  border-style: dashed;
+}
+.term h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.term.off h4 {
+  color: var(--soft);
+}
+.term .sec {
+  padding-left: 0;
+}
+.term summary {
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+.plan {
+  grid-area: plan;
+}
+.mine {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mine + .mine {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mine dl {
+  display: grid;
+  gap: 10px;
+}
+.mine .note,
+.mine .row {
+  margin: 0;
+}
+.mine .row {
+  gap: 8px;
+}
+.mine .un {
+  font-size: 15px;
+}
+.mine select.un {
+  padding: 6px 8px;
+}
+
 dialog {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1093,6 +1218,19 @@ dialog::backdrop {
   }
 }
 @media (max-width: 960px) {
+  #course {
+    grid-template:
+      "back" auto
+      "top" auto
+      "plan" auto
+      "body" auto / minmax(0, 1fr);
+  }
+  .top {
+    padding: 18px;
+  }
+  .top h2 {
+    font-size: 25px;
+  }
   .c .m {
     padding: 5px 9px;
     font-size: 13px;

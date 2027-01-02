@@ -97,13 +97,3 @@ export async function save(p, ok, undo) {
     return false;
   }
 }
-
-export function view(v) {
-  $("app").dataset.view = v;
-  document
-    .querySelectorAll("nav button")
-    .forEach((b) =>
-      b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"),
-    );
-  scrollTo(0, 0);
-}
